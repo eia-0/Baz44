@@ -2,6 +2,21 @@
 
 @section('content')
 <div class="container">
+    {{-- БЛОК УВЕДОМЛЕНИЙ --}}
+    @if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        ✅ {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @endif
+
+    @if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        ❌ {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @endif
+
     <h1>Мои заказы</h1>
 
     @if($orders->count() > 0)
@@ -19,7 +34,7 @@
                             @if($order->status == 'Новая') bg-primary
                             @elseif($order->status == 'В работе') bg-warning
                             @elseif($order->status == 'Отменена') bg-danger
-                            @else bg-secondary @endif">
+                            @else bg-success @endif">
                             {{ $order->status }}
                         </span>
                         <br>

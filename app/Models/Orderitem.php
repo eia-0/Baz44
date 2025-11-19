@@ -10,6 +10,9 @@ class Orderitem extends Model
 {
     use HasFactory;
 
+    // Явно указываем имя таблицы
+    protected $table = 'order_items';
+
     protected $fillable = ['order_id', 'product_id', 'quantity', 'price'];
 
     public function order(): BelongsTo

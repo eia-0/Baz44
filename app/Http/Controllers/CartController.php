@@ -22,26 +22,26 @@ class CartController extends Controller
         return view('cart.index', compact('cartItems', 'total'));
     }
 
-public function add(Product $product)
-{
-    $cart = Cart::firstOrCreate(['user_id' => Auth::id()]);
-    
-    $cartItem = CartItem::where('cart_id', $cart->id)
+    public function add(Product $product)
+    {
+        $cart = Cart::firstOrCreate(['user_id' => Auth::id()]);
+        
+        $cartItem = CartItem::where('cart_id', $cart->id)
                         ->where('product_id', $product->id)
                         ->first();
 
-    if ($cartItem) {
-        $cartItem->increment('quantity');
-    } else {
-        CartItem::create([
-            'cart_id' => $cart->id,
-            'product_id' => $product->id,
-            'quantity' => 1
-        ]);
-    }
+        if ($cartItem) {
+            $cartItem->increment('quantity');
+        } else {
+            CartItem::create([
+                'cart_id' => $cart->id,
+                'product_id' => $product->id,
+                'quantity' => 1
+            ]);
+        }
 
-    return back()->with('success', 'Товар добавлен в корзину!');
-}
+        return back()->with('success', 'Товар добавлен в корзину!');
+    }
 
     public function update(Request $request, CartItem $cartItem)
     {

@@ -13,14 +13,14 @@ class OrderController extends Controller
 {
     public function checkout()
     {
-        // Находим корзину пользователя
-        $cart = Cart::where('user_id', Auth::id())->first();
+        $cart = Cart::firstOrCreate(['user_id' => Auth::id()]);
         
-        if (!$cart) {
+        $cartItems = CartItem::with('product')->where('cart_id', $cart->id)->get();
+        
+        if ($cartItems->isEmpty()) {
             return redirect()->route('home')->with('error', 'Корзина пуста');
         }
 
-        $cartItems = CartItem::with('product')->where('cart_id', $cart->id)->get();
         $total = $cartItems->sum(function($item) {
             return $item->quantity * $item->product->price;
         });
@@ -33,16 +33,11 @@ class OrderController extends Controller
         $request->validate([
             'customer_name' => 'required|string|max:255',
             'address' => 'required|string|max:500',
-            'payment' => 'required|string',
+            'payment_method' => 'required|string',
             'delivery_method' => 'required|string',
         ]);
 
-        // Находим корзину пользователя
-        $cart = Cart::where('user_id', Auth::id())->first();
-        
-        if (!$cart) {
-            return back()->with('error', 'Корзина пуста');
-        }
+        $cart = Cart::firstOrCreate(['user_id' => Auth::id()]);
 
         $cartItems = CartItem::with('product')->where('cart_id', $cart->id)->get();
 
@@ -55,7 +50,7 @@ class OrderController extends Controller
             'user_id' => Auth::id(),
             'customer_name' => $request->customer_name,
             'address' => $request->address,
-            'payment' => $request->payment,
+            'payment_method' => $request->payment_method,
             'delivery_method' => $request->delivery_method,
             'total_amount' => $cartItems->sum(function($item) {
                 return $item->quantity * $item->product->price;
